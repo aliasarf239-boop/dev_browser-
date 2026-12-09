@@ -1,0 +1,40 @@
+{
+  "name": "devbrowser",
+  "version": "1.0.0",
+  "description": "Mobile-accessible full-stack developer browser with Desktop DevTools, response capture & live editing, source code viewer, and Google search integration.",
+  "main": "server/index.js",
+  "bin": {
+    "devbrowser": "bin/devbrowser.js"
+  },
+  "type": "commonjs",
+  "license": "MIT",
+  "author": "aliasarf239-boop",
+  "homepage": "https://github.com/aliasarf239-boop/devbrowser#readme",
+  "bugs": {
+    "url": "https://github.com/aliasarf239-boop/devbrowser/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aliasarf239-boop/devbrowser.git"
+  },
+  "keywords": [
+    "devbrowser",
+    "devtools",
+    "proxy",
+    "developer-tools",
+    "mobile",
+    "response-editor"
+  ],
+  "files": [
+    "bin/",
+    "server/",
+    "public/"
+  ],
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/server.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

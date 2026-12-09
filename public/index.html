@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DevBrowser — Mobile Desktop DevTools</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Browser & Dev Bar -->
+    <header class="topbar">
+      <div class="omnibox-row">
+        <button id="btn-back" class="icon-btn" title="Back" aria-label="Back">&#9664;</button>
+        <button id="btn-forward" class="icon-btn" title="Forward" aria-label="Forward">&#9654;</button>
+        <button id="btn-reload" class="icon-btn" title="Reload" aria-label="Reload">&#8635;</button>
+        <form id="omnibox-form" class="omnibox-form">
+          <input
+            id="omnibox-input"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Search Google or enter URL (e.g. google.com)..."
+          />
+          <button type="submit" class="go-btn" title="Open URL / Search">Go</button>
+        </form>
+        <button id="btn-google" class="pill-btn google-btn" title="Open or Search on Google">G</button>
+        <button id="btn-quick-source" class="pill-btn accent-btn" title="View Page Source Code">&lt;/&gt;</button>
+      </div>
+
+      <div class="toolbar-row">
+        <button id="btn-pick-element" class="tool-chip" title="Tap any element on page to inspect">
+          <span class="dot"></span>Inspect
+        </button>
+
+        <select id="viewport-select" class="tool-select" title="Viewport Emulation">
+          <option value="desktop-1280">Desktop 1280px</option>
+          <option value="desktop-1440">Desktop 1440px</option>
+          <option value="tablet-768">Tablet 768px</option>
+          <option value="mobile-fit">Fit Screen</option>
+        </select>
+
+        <select id="ua-select" class="tool-select" title="User-Agent Profile">
+          <option value="desktop-chrome">UA: Desktop Chrome</option>
+          <option value="desktop-linux">UA: Desktop Linux</option>
+          <option value="desktop-firefox">UA: Desktop Firefox</option>
+          <option value="mobile-android">UA: Mobile Android</option>
+        </select>
+
+        <button id="btn-intercept" class="tool-chip" title="Pause incoming responses to edit live">
+          Intercept: OFF
+        </button>
+
+        <button id="btn-split-toggle" class="tool-chip hide-narrow" title="Toggle Split View">
+          Split View
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary DevTools Navigation Tabs -->
+    <nav class="tabbar" role="tablist">
+      <button class="tab-btn active" data-tab="browser">Browser</button>
+      <button class="tab-btn" data-tab="elements">Elements</button>
+      <button class="tab-btn" data-tab="console">Console <span id="badge-console" class="badge hidden">0</span></button>
+      <button class="tab-btn" data-tab="network">Network <span id="badge-network" class="badge">0</span></button>
+      <button class="tab-btn" data-tab="sources">Sources</button>
+      <button class="tab-btn" data-tab="overrides">Overrides <span id="badge-overrides" class="badge hidden">0</span></button>
+      <button class="tab-btn" data-tab="storage">Storage</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main id="workspace" class="workspace">
+      <!-- BROWSER VIEWPORT PANEL -->
+      <section id="panel-browser" class="panel active">
+        <div id="welcome-screen" class="welcome-screen">
+          <div class="welcome-card">
+            <h1>DevBrowser <span class="tag">Desktop DevTools on Phone</span></h1>
+            <p class="muted">
+              Open any website via Google or direct URL with a Desktop identity. Capture HTTP responses,
+              edit responses live or save override rules, inspect source code, DOM, Console, and Storage.
+            </p>
+            <div class="quick-links">
+              <button class="quick-btn" data-url="https://www.google.com">Open Google</button>
+              <button class="quick-btn" data-url="https://example.com">Example.com</button>
+              <button class="quick-btn" data-url="https://httpbin.org/json">Test JSON API</button>
+              <button class="quick-btn" data-url="https://news.ycombinator.com">Hacker News</button>
+              <button class="quick-btn" data-url="https://developer.mozilla.org">MDN Docs</button>
+            </div>
+            <div class="feature-grid">
+              <div class="feature-item">
+                <strong>Desktop Mode</strong>
+                <span>1280px/1440px scaled viewport + Desktop Chrome User-Agent.</span>
+              </div>
+              <div class="feature-item">
+                <strong>Response Capture &amp; Edit</strong>
+                <span>Inspect every response, create live Override rules, or pause with Intercept.</span>
+              </div>
+              <div class="feature-item">
+                <strong>Source &amp; DOM</strong>
+                <span>View raw HTML/JS/CSS source code anytime and tap elements to inspect/edit.</span>
+              </div>
+              <div class="feature-item">
+                <strong>Google &amp; Cookies</strong>
+                <span>Search via Google and manage persistent cookies in the Storage tab.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewport-stage" class="viewport-stage hidden">
+          <div id="viewport-scaler" class="viewport-scaler">
+            <iframe
+              id="browser-frame"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"
+              title="Proxied Web Viewport"
+            ></iframe>
+          </div>
+        </div>
+        <div id="browser-statusbar" class="statusbar">
+          <span id="status-url">Ready</span>
+          <span id="status-scale">1280px</span>
+        </div>
+      </section>
+
+      <!-- ELEMENTS / DOM INSPECTOR PANEL -->
+      <section id="panel-elements" class="panel">
+        <div class="panel-header">
+          <div class="row-gap">
+            <button id="btn-refresh-dom" class="btn-sm">Refresh DOM</button>
+            <button id="btn-pick-from-elements" class="btn-sm primary">Tap Element on Page</button>
+          </div>
+          <span id="elements-title" class="muted small">No page loaded</span>
+        </div>
+        <div class="elements-split">
+          <div id="dom-tree" class="dom-tree code-font"></div>
+          <div id="dom-inspector" class="dom-inspector">
+            <div class="muted small">Select a DOM node or tap "Tap Element on Page" to inspect &amp; edit HTML/CSS.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONSOLE PANEL -->
+      <section id="panel-console" class="panel">
+        <div class="panel-header">
+          <div class="row-gap">
+            <button id="btn-clear-console" class="btn-sm">Clear</button>
+            <div class="snippet-chips">
+              <button class="chip-btn" data-js="document.title">title</button>
+              <button class="chip-btn" data-js="location.href">href</button>
+              <button class="chip-btn" data-js="Array.from(document.links).map(a => a.href)">links</button>
+              <button class="chip-btn" data-js="document.cookie">cookie</button>
+              <button class="chip-btn" data-js="Object.keys(localStorage)">localStorage</button>
+            </div>
+          </div>
+        </div>
+        <div id="console-output" class="console-output code-font"></div>
+        <form id="console-form" class="console-input-bar">
+          <span class="prompt-gt">&gt;</span>
+          <input id="console-input" type="text" class="code-font" placeholder="Run JavaScript in page..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button type="submit" class="btn-sm primary">Run</button>
+        </form>
+      </section>
+
+      <!-- NETWORK CAPTURE & RESPONSE EDITOR PANEL -->
+      <section id="panel-network" class="panel">
+        <div class="panel-header">
+          <div class="row-gap wrap">
+            <input id="network-filter" type="search" class="input-sm" placeholder="Filter URL / status..." />
+            <select id="network-type-filter" class="input-sm">
+              <option value="all">All Types</option>
+              <option value="document">HTML/Doc</option>
+              <option value="xhr">XHR/JSON</option>
+              <option value="script">JS</option>
+              <option value="stylesheet">CSS</option>
+              <option value="image">Image</option>
+            </select>
+            <button id="btn-clear-network" class="btn-sm">Clear</button>
+          </div>
+        </div>
+        <div class="network-split">
+          <div id="network-list" class="network-list"></div>
+          <div id="network-detail" class="network-detail hidden"></div>
+        </div>
+      </section>
+
+      <!-- SOURCE CODE VIEWER & LIVE HTML EDITOR PANEL -->
+      <section id="panel-sources" class="panel">
+        <div class="panel-header">
+          <div class="row-gap wrap">
+            <select id="source-file-select" class="input-sm grow"></select>
+            <button id="btn-source-dom" class="btn-sm" title="Switch between raw HTTP source and live DOM HTML">Live DOM</button>
+            <button id="btn-source-beautify" class="btn-sm">Format</button>
+            <button id="btn-source-copy" class="btn-sm">Copy</button>
+            <button id="btn-source-download" class="btn-sm">Download</button>
+            <button id="btn-source-edit-apply" class="btn-sm primary">Edit &amp; Apply</button>
+          </div>
+          <div class="row-gap wrap" style="margin-top:6px;">
+            <input id="source-search" type="search" class="input-sm grow" placeholder="Search in source code..." />
+            <span id="source-meta" class="muted small"></span>
+          </div>
+        </div>
+        <div id="source-viewer-wrap" class="source-viewer-wrap">
+          <pre id="source-code-view" class="source-code-view code-font"></pre>
+          <div id="source-editor-wrap" class="source-editor-wrap hidden">
+            <textarea id="source-editor-textarea" class="code-editor code-font" spellcheck="false"></textarea>
+            <div class="row-gap" style="padding:8px;">
+              <button id="btn-source-save-reload" class="btn-sm primary">Save Override &amp; Reload Page</button>
+              <button id="btn-source-cancel-edit" class="btn-sm">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERRIDES PANEL -->
+      <section id="panel-overrides" class="panel">
+        <div class="panel-header">
+          <div class="row-gap">
+            <button id="btn-new-override" class="btn-sm primary">+ New Override Rule</button>
+          </div>
+          <span class="muted small">Modify matching HTTP responses automatically</span>
+        </div>
+        <div id="overrides-list" class="overrides-list"></div>
+      </section>
+
+      <!-- STORAGE & COOKIES PANEL -->
+      <section id="panel-storage" class="panel">
+        <div class="panel-header">
+          <div class="row-gap wrap">
+            <button id="btn-refresh-storage" class="btn-sm">Refresh</button>
+            <button id="btn-import-cookies" class="btn-sm primary">Import Cookies (Google / Site)</button>
+            <button id="btn-clear-cookies" class="btn-sm danger">Clear Cookie Jar</button>
+          </div>
+        </div>
+        <div id="storage-content" class="storage-content"></div>
+      </section>
+    </main>
+
+    <!-- RESPONSE EDITOR / BREAKPOINT / COOKIE MODAL -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Edit Response</h3>
+          <button id="modal-close" class="icon-btn">&times;</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
